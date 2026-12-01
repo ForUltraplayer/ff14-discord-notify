@@ -10,13 +10,13 @@
         <Folders />
         <Triggers>
           <!-- 세팅: !notify_set [주소] -->
-          <Trigger Enabled="true" Source="Log" Name="Set Webhook URL" Id="a1b2c3d4-0010-4000-8000-000000000002" RegularExpression="^.*?00:0038::!notify_set (?&lt;url&gt;https://discord\.com/api/webhooks/[\w\-/]+)">
+          <Trigger Enabled="true" Source="Log" Name="Set Webhook URL" Id="a1b2c3d4-0010-4000-8000-000000000002" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:0038::!notify_set (?&lt;url&gt;https://discord\.com/api/webhooks/[\w\-/]+)">
             <Actions>
               <Action OrderNumber="1" ActionType="Variable" VariableName="ff14notify_webhook" VariableOp="SetString" VariableExpression="${url}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
-              <Action OrderNumber="2" ActionType="GenericJson" JsonEndpointExpression="${url}" JsonPayloadExpression="{&quot;content&quot;:&quot;Webhook Linked!&quot;}">
+              <Action OrderNumber="2" ActionType="GenericJson" JsonEndpointExpression="${url}" JsonPayloadExpression="{&quot;content&quot;:&quot;Webhook Linked!&quot;,&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -25,7 +25,7 @@
             <Conditions />
           </Trigger>
           <!-- 해제: !notify_off -->
-          <Trigger Enabled="true" Source="Log" Name="Unset Webhook (OFF)" Id="a1b2c3d4-0010-4000-8000-000000000003" RegularExpression="^.*?00:0038::!notify_off">
+          <Trigger Enabled="true" Source="Log" Name="Unset Webhook (OFF)" Id="a1b2c3d4-0010-4000-8000-000000000003" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:0038::!notify_off">
             <Actions>
               <Action OrderNumber="1" ActionType="Variable" VariableName="ff14notify_webhook" VariableOp="Unset">
                 <Condition Enabled="false" Grouping="Or" />
@@ -45,9 +45,9 @@
         <Folders />
         <Triggers>
           <!-- 듀티 매칭 -->
-          <Trigger Enabled="true" Source="Log" Name="Duty Matched" Id="a1b2c3d4-0020-4000-8000-000000000001" RegularExpression="^.*?00:0039::(?&lt;content&gt;.*임무에 참가를 신청했습니다.*)">
+          <Trigger Enabled="true" Source="Log" Name="Duty Matched" Id="a1b2c3d4-0020-4000-8000-000000000001" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:0039::(?&lt;content&gt;[^${}]*임무에 참가를 신청했습니다[^${}]*)">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Duty Matched&quot;,&quot;description&quot;:&quot;${content}&quot;,&quot;color&quot;:16711680}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Duty Matched&quot;,&quot;description&quot;:&quot;${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${content}}}}&quot;,&quot;color&quot;:16711680}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -56,9 +56,9 @@
             <Conditions />
           </Trigger>
           <!-- 파티원 참가 (서버) -->
-          <Trigger Enabled="true" Source="Log" Name="Party Join (Server)" Id="a1b2c3d4-0020-4000-8000-000000000010" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;.+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르) 님이 파티에 (참가|참여)했습니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Party Join (Server)" Id="a1b2c3d4-0020-4000-8000-000000000010" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;[^${}]+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르) 님이 파티에 (참가|참여)했습니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Join&quot;,&quot;description&quot;:&quot;**${name}@${server}** joined&quot;,&quot;color&quot;:3066993}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Join&quot;,&quot;description&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}@${server}** joined&quot;,&quot;color&quot;:3066993}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -67,9 +67,9 @@
             <Conditions />
           </Trigger>
           <!-- 파티원 참가 (로컬) -->
-          <Trigger Enabled="true" Source="Log" Name="Party Join (Local)" Id="a1b2c3d4-0020-4000-8000-000000000011" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르) 님이).+?) 님이 파티에 (참가|참여)했습니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Party Join (Local)" Id="a1b2c3d4-0020-4000-8000-000000000011" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르) 님이)[^${}]+?) 님이 파티에 (참가|참여)했습니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Join&quot;,&quot;description&quot;:&quot;**${name}** joined&quot;,&quot;color&quot;:3066993}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Join&quot;,&quot;description&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}** joined&quot;,&quot;color&quot;:3066993}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -78,9 +78,9 @@
             <Conditions />
           </Trigger>
           <!-- 파티원 퇴장 (서버) -->
-          <Trigger Enabled="true" Source="Log" Name="Party Leave (Server)" Id="a1b2c3d4-0020-4000-8000-000000000012" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;.+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르) 님[이을의] 파티에서 탈퇴했습니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Party Leave (Server)" Id="a1b2c3d4-0020-4000-8000-000000000012" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;[^${}]+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르) 님[이을의] 파티에서 탈퇴했습니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Leave&quot;,&quot;description&quot;:&quot;**${name}@${server}** left&quot;,&quot;color&quot;:15158332}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Leave&quot;,&quot;description&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}@${server}** left&quot;,&quot;color&quot;:15158332}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -89,9 +89,9 @@
             <Conditions />
           </Trigger>
           <!-- 파티원 퇴장 (로컬) -->
-          <Trigger Enabled="true" Source="Log" Name="Party Leave (Local)" Id="a1b2c3d4-0020-4000-8000-000000000013" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르) 님).+?) 님[이을의] 파티에서 탈퇴했습니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Party Leave (Local)" Id="a1b2c3d4-0020-4000-8000-000000000013" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르) 님)[^${}]+?) 님[이을의] 파티에서 탈퇴했습니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Leave&quot;,&quot;description&quot;:&quot;**${name}** left&quot;,&quot;color&quot;:15158332}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Leave&quot;,&quot;description&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}** left&quot;,&quot;color&quot;:15158332}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -100,9 +100,9 @@
             <Conditions />
           </Trigger>
           <!-- 파티 해산 -->
-          <Trigger Enabled="true" Source="Log" Name="Party Disband" Id="a1b2c3d4-0020-4000-8000-000000000014" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(서버 초월 파티(를|가) 해체(했|되었)습니다|파티(를|가) 해체(했|되었)습니다)\.">
+          <Trigger Enabled="true" Source="Log" Name="Party Disband" Id="a1b2c3d4-0020-4000-8000-000000000014" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(서버 초월 파티(를|가) 해체(했|되었)습니다|파티(를|가) 해체(했|되었)습니다)\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Leave&quot;,&quot;description&quot;:&quot;파티가 해산되었습니다.&quot;,&quot;color&quot;:15158332}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Party Leave&quot;,&quot;description&quot;:&quot;파티가 해산되었습니다.&quot;,&quot;color&quot;:15158332}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -111,9 +111,9 @@
             <Conditions />
           </Trigger>
           <!-- 준비 확인 시작 (서버) -->
-          <Trigger Enabled="true" Source="Log" Name="Ready Check Start (Server)" Id="a1b2c3d4-0020-4000-8000-000000000016" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;.+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르) 님이 준비 확인을 시작했습니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Ready Check Start (Server)" Id="a1b2c3d4-0020-4000-8000-000000000016" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;[^${}]+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르) 님이 준비 확인을 시작했습니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Ready Check&quot;,&quot;description&quot;:&quot;**${name}@${server}** 님이 준비 확인을 시작했습니다.&quot;,&quot;color&quot;:16776960}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Ready Check&quot;,&quot;description&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}@${server}** 님이 준비 확인을 시작했습니다.&quot;,&quot;color&quot;:16776960}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -122,9 +122,9 @@
             <Conditions />
           </Trigger>
           <!-- 준비 확인 시작 (로컬) -->
-          <Trigger Enabled="true" Source="Log" Name="Ready Check Start (Local)" Id="a1b2c3d4-0020-4000-8000-000000000017" RegularExpression="^.*?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르) 님이).+?) 님이 준비 확인을 시작했습니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Ready Check Start (Local)" Id="a1b2c3d4-0020-4000-8000-000000000017" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:[0-9a-fA-F]{2}39::(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르) 님이)[^${}]+?) 님이 준비 확인을 시작했습니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Ready Check&quot;,&quot;description&quot;:&quot;**${name}** 님이 준비 확인을 시작했습니다.&quot;,&quot;color&quot;:16776960}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Ready Check&quot;,&quot;description&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}** 님이 준비 확인을 시작했습니다.&quot;,&quot;color&quot;:16776960}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -133,9 +133,9 @@
             <Conditions />
           </Trigger>
           <!-- 준비 확인 결과 -->
-          <Trigger Enabled="true" Source="Log" Name="Ready Check Result" Id="a1b2c3d4-0020-4000-8000-000000000018" RegularExpression="^.*?00:0039::준비 확인이 끝났습니다\. (?&lt;result&gt;.+)">
+          <Trigger Enabled="true" Source="Log" Name="Ready Check Result" Id="a1b2c3d4-0020-4000-8000-000000000018" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:0039::준비 확인이 끝났습니다\. (?&lt;result&gt;[^${}]+)">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Ready Check Result&quot;,&quot;description&quot;:&quot;준비 확인이 끝났습니다. ${result}&quot;,&quot;color&quot;:16776960}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Ready Check Result&quot;,&quot;description&quot;:&quot;준비 확인이 끝났습니다. ${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${result}}}}&quot;,&quot;color&quot;:16776960}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -144,9 +144,9 @@
             <Conditions />
           </Trigger>
           <!-- 파티 모집 완료 -->
-          <Trigger Enabled="true" Source="Log" Name="Recruitment Complete" Id="a1b2c3d4-0020-4000-8000-000000000015" RegularExpression="^.*?00:0039::인원이 모두 모집되어 파티 찾기를 종료합니다\.">
+          <Trigger Enabled="true" Source="Log" Name="Recruitment Complete" Id="a1b2c3d4-0020-4000-8000-000000000015" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:0039::인원이 모두 모집되어 파티 찾기를 종료합니다\.">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Recruitment Complete&quot;,&quot;description&quot;:&quot;인원이 모두 모집되어 파티 찾기를 종료합니다.&quot;,&quot;color&quot;:3447003}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;Recruitment Complete&quot;,&quot;description&quot;:&quot;인원이 모두 모집되어 파티 찾기를 종료합니다.&quot;,&quot;color&quot;:3447003}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -164,9 +164,9 @@
         <Folders />
         <Triggers>
           <!-- 채팅 (서버) -->
-          <Trigger Enabled="true" Source="Log" Name="Party Chat (Server)" Id="a1b2c3d4-0030-4000-8000-000000000010" RegularExpression="^.*?00:000[eE]:[^a-zA-Z가-힣]*(?&lt;name&gt;.+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르):(?&lt;msg&gt;.*)">
+          <Trigger Enabled="true" Source="Log" Name="Party Chat (Server)" Id="a1b2c3d4-0030-4000-8000-000000000010" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:000[eE]:[^a-zA-Z가-힣]*(?&lt;name&gt;[^${}]+)(?&lt;server&gt;카벙클|초코보|모그리|톤베리|펜리르):(?&lt;msg&gt;[^${}]*)">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;content&quot;:&quot;**${name}@${server}**: ${msg}&quot;}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;content&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}@${server}**: ${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${msg}}}}&quot;,&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -175,9 +175,9 @@
             <Conditions />
           </Trigger>
           <!-- 채팅 (로컬) -->
-          <Trigger Enabled="true" Source="Log" Name="Party Chat (Local)" Id="a1b2c3d4-0030-4000-8000-000000000011" RegularExpression="^.*?00:000[eE]:[^a-zA-Z가-힣]*(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르):)[^:]+):(?&lt;msg&gt;.*)">
+          <Trigger Enabled="true" Source="Log" Name="Party Chat (Local)" Id="a1b2c3d4-0030-4000-8000-000000000011" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:000[eE]:[^a-zA-Z가-힣]*(?&lt;name&gt;(?!.*(?:카벙클|초코보|모그리|톤베리|펜리르):)[^:${}]+):(?&lt;msg&gt;[^${}]*)">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;content&quot;:&quot;**${name}**: ${msg}&quot;}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;content&quot;:&quot;**${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${name}}}}**: ${func:replace('⏎','\n'):${func:replace('&quot;','\&quot;'):${func:replace('\','\\'):${msg}}}}&quot;,&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
@@ -194,9 +194,9 @@
       <Folder FFXIVJobFilterEnabled="false" FFXIVJobFilter="0" ZoneFilterEnabled="false" EventFilterEnabled="false" Id="a1b2c3d4-0005-4000-8000-000000000001" Name="[4] Test - 테스트" Enabled="true">
         <Folders />
         <Triggers>
-          <Trigger Enabled="true" Source="Log" Name="Test Send" Id="a1b2c3d4-0040-4000-8000-000000000001" RegularExpression="!ff14notify_test">
+          <Trigger Enabled="true" Source="Log" Name="Test Send" Id="a1b2c3d4-0040-4000-8000-000000000001" RegularExpression="^(?:\[[^\]]+\] )?(?:ChatLog )?00:0038::!ff14notify_test">
             <Actions>
-              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;FF14 Discord Notify - Test&quot;,&quot;description&quot;:&quot;Webhook OK!&quot;,&quot;color&quot;:3066993}]}">
+              <Action OrderNumber="1" ActionType="GenericJson" JsonEndpointExpression="${var:ff14notify_webhook}" JsonPayloadExpression="{&quot;embeds&quot;:[{&quot;title&quot;:&quot;FF14 Discord Notify - Test&quot;,&quot;description&quot;:&quot;Webhook OK!&quot;,&quot;color&quot;:3066993}],&quot;allowed_mentions&quot;:{&quot;parse&quot;:[]}}">
                 <Condition Enabled="false" Grouping="Or" />
                 <Conditions />
               </Action>
