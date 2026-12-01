@@ -1,5 +1,7 @@
 # FF14 Discord Notify (KR)
 
+[English](README.en.md)
+
 FF14 한국서버 ACT + Triggernometry 기반 Discord 알림 트리거
 
 파티 모집 중 자리를 비워도 디스코드로 파티 상태를 확인할 수 있습니다.
@@ -22,7 +24,7 @@ FF14 한국서버 ACT + Triggernometry 기반 Discord 알림 트리거
 
 - [Advanced Combat Tracker (ACT)](https://advancedcombattracker.com/)
 - FFXIV ACT Plugin (한국서버용)
-- [Triggernometry](https://github.com/paissaheavyindustries/Triggernometry)
+- [Triggernometry](https://github.com/paissaheavyindustries/Triggernometry) 1.2.0.0 이상 (파티 채팅 전달에 `func:replace` 사용)
 - Discord Webhook URL
 
 
@@ -115,6 +117,7 @@ Discord에 `Webhook OK!` 메시지가 오면 정상 작동 중입니다.
 - **한국서버 전용** (ACT 한국서버 플러그인 기반)
 - 다른 파티원의 직업명 표시 불가 (ACT 한국서버 플러그인의 메모리 읽기 제한)
 - 이름 앞 상용구(게임 내 아이콘 문자)는 Discord 전달 시 출력되지 않습니다
+- 파티 채팅에 `$`, `{`, `}` 문자가 있으면 그 문자 앞까지만 전달됩니다 (Triggernometry 변수 확장 방지)
 
 ## 문제 해결
 
